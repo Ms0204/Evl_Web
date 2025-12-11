@@ -1,0 +1,106 @@
+{% extends 'buses/base.html' %}
+
+{% block title %}Viajes - Terminal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="page-title">
+            <i class="fas fa-ticket-alt"></i> Viajes
+        </h1>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <form method="get" class="d-flex gap-2">
+            <select name="estado" class="form-select" onchange="this.form.submit()">
+                <option value="">Todos los estados</option>
+                <option value="programado">Programado</option>
+                <option value="activo">En Curso</option>
+                <option value="completado">Completado</option>
+                <option value="cancelado">Cancelado</option>
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="table-card">
+            <table class="table table-hover">
+                <thead class="table-header">
+                    <tr>
+                        <th>ID</th>
+                        <th>Bus</th>
+                        <th>Ruta</th>
+                        <th>Conductor</th>
+                        <th>Fecha de Salida</th>
+                        <th>Pasajeros</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for viaje in viajes %}
+                    <tr>
+                        <td><strong>#{{ viaje.id }}</strong></td>
+                        <td>{{ viaje.bus.placa }}</td>
+                        <td>{{ viaje.ruta.nombre }}</td>
+                        <td>{{ viaje.conductor.nombre_completo }}</td>
+                        <td>{{ viaje.fecha_salida }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ viaje.pasajeros_confirmados }}</span>
+                        </td>
+                        <td>
+                            {% if viaje.estado == 'completado' %}
+                                <span class="badge bg-success">{{ viaje.get_estado_display }}</span>
+                            {% elif viaje.estado == 'activo' %}
+                                <span class="badge bg-info">{{ viaje.get_estado_display }}</span>
+                            {% elif viaje.estado == 'programado' %}
+                                <span class="badge bg-warning">{{ viaje.get_estado_display }}</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ viaje.get_estado_display }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="fas fa-inbox"></i> No hay viajes registrados
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">Primera</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

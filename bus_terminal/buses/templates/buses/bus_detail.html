@@ -1,0 +1,137 @@
+{% extends 'buses/base.html' %}
+
+{% block title %}Detalle del Bus - Terminal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <a href="{% url 'buses:bus_list' %}" class="btn btn-secondary mb-3">
+            <i class="fas fa-arrow-left"></i> Volver a Buses
+        </a>
+        <h1 class="page-title">
+            <i class="fas fa-bus"></i> {{ bus.placa }}
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="info-card">
+            <h5 class="card-title">
+                <i class="fas fa-info-circle"></i> Información General
+            </h5>
+            <dl class="dl-horizontal">
+                <dt>Placa:</dt>
+                <dd><strong>{{ bus.placa }}</strong></dd>
+                
+                <dt>Tipo:</dt>
+                <dd>{{ bus.get_tipo_display }}</dd>
+                
+                <dt>Marca:</dt>
+                <dd>{{ bus.marca }}</dd>
+                
+                <dt>Modelo:</dt>
+                <dd>{{ bus.modelo }}</dd>
+                
+                <dt>Año de Fabricación:</dt>
+                <dd>{{ bus.anio_fabricacion }}</dd>
+                
+                <dt>Estado:</dt>
+                <dd>
+                    {% if bus.estado == 'disponible' %}
+                        <span class="badge bg-success">{{ bus.get_estado_display }}</span>
+                    {% elif bus.estado == 'mantenimiento' %}
+                        <span class="badge bg-warning">{{ bus.get_estado_display }}</span>
+                    {% else %}
+                        <span class="badge bg-danger">{{ bus.get_estado_display }}</span>
+                    {% endif %}
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="info-card">
+            <h5 class="card-title">
+                <i class="fas fa-cogs"></i> Especificaciones
+            </h5>
+            <dl class="dl-horizontal">
+                <dt>Capacidad de Pasajeros:</dt>
+                <dd>
+                    <span class="badge bg-info">{{ bus.capacidad_pasajeros }} asientos</span>
+                </dd>
+                
+                <dt>Conductor Asignado:</dt>
+                <dd>
+                    {% if bus.conductor_asignado %}
+                        <a href="#">{{ bus.conductor_asignado.nombre_completo }}</a>
+                    {% else %}
+                        <span class="text-muted">Sin asignar</span>
+                    {% endif %}
+                </dd>
+                
+                <dt>Ruta Asignada:</dt>
+                <dd>
+                    {% if bus.ruta %}
+                        {{ bus.ruta.nombre }}
+                    {% else %}
+                        <span class="text-muted">Sin ruta asignada</span>
+                    {% endif %}
+                </dd>
+                
+                <dt>Kilómetros Actuales:</dt>
+                <dd>{{ bus.km_actual }} km</dd>
+                
+                <dt>Último Mantenimiento:</dt>
+                <dd>
+                    {% if bus.fecha_ultimo_mantenimiento %}
+                        {{ bus.fecha_ultimo_mantenimiento }}
+                    {% else %}
+                        <span class="text-muted">Sin registro</span>
+                    {% endif %}
+                </dd>
+            </dl>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="info-card">
+            <h5 class="card-title">
+                <i class="fas fa-history"></i> Viajes Recientes
+            </h5>
+            {% if bus.viajes.all %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead class="table-header">
+                            <tr>
+                                <th>Fecha de Salida</th>
+                                <th>Ruta</th>
+                                <th>Conductor</th>
+                                <th>Pasajeros</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for viaje in bus.viajes.all|slice:":5" %}
+                            <tr>
+                                <td>{{ viaje.fecha_salida }}</td>
+                                <td>{{ viaje.ruta.nombre }}</td>
+                                <td>{{ viaje.conductor.nombre_completo }}</td>
+                                <td>{{ viaje.pasajeros_confirmados }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ viaje.get_estado_display }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted text-center">No hay viajes registrados para este bus</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

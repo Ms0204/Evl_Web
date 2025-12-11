@@ -1,0 +1,174 @@
+{% extends 'buses/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Terminal de Buses{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="page-title">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </h1>
+        <p class="text-muted">Bienvenido al sistema de control de buses de terminal</p>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="stat-card stat-blue">
+            <div class="stat-content">
+                <h5 class="stat-label">Buses Totales</h5>
+                <h2 class="stat-number">{{ total_buses }}</h2>
+            </div>
+            <div class="stat-icon">
+                <i class="fas fa-bus"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stat-card stat-green">
+            <div class="stat-content">
+                <h5 class="stat-label">Disponibles</h5>
+                <h2 class="stat-number">{{ buses_disponibles }}</h2>
+            </div>
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stat-card stat-orange">
+            <div class="stat-content">
+                <h5 class="stat-label">En Mantenimiento</h5>
+                <h2 class="stat-number">{{ buses_mantenimiento }}</h2>
+            </div>
+            <div class="stat-icon">
+                <i class="fas fa-tools"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stat-card stat-purple">
+            <div class="stat-content">
+                <h5 class="stat-label">Viajes Hoy</h5>
+                <h2 class="stat-number">{{ viajes_hoy }}</h2>
+            </div>
+            <div class="stat-icon">
+                <i class="fas fa-road"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Secondary Stats -->
+<div class="row mt-4">
+    <div class="col-md-3 mb-4">
+        <div class="stat-card stat-red">
+            <div class="stat-content">
+                <h5 class="stat-label">Rutas Activas</h5>
+                <h2 class="stat-number">{{ total_rutas }}</h2>
+            </div>
+            <div class="stat-icon">
+                <i class="fas fa-map"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stat-card stat-teal">
+            <div class="stat-content">
+                <h5 class="stat-label">Conductores Activos</h5>
+                <h2 class="stat-number">{{ total_conductores }}</h2>
+            </div>
+            <div class="stat-icon">
+                <i class="fas fa-user-tie"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="chart-card">
+            <h5 class="card-title">
+                <i class="fas fa-chart-pie"></i> Estado de Viajes
+            </h5>
+            <div class="chart-stats">
+                <div class="chart-stat">
+                    <span class="badge bg-success">Completados</span>
+                    <strong>{{ viajes_stats.completados }}</strong>
+                </div>
+                <div class="chart-stat">
+                    <span class="badge bg-info">En Curso</span>
+                    <strong>{{ viajes_stats.activos }}</strong>
+                </div>
+                <div class="chart-stat">
+                    <span class="badge bg-danger">Cancelados</span>
+                    <strong>{{ viajes_stats.cancelados }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Buses State Chart -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="chart-card">
+            <h5 class="card-title">
+                <i class="fas fa-chart-bar"></i> Buses por Estado
+            </h5>
+            <div class="buses-state-list">
+                {% for estado in buses_estado %}
+                    <div class="state-item">
+                        <span class="state-label">{{ estado.estado|upper }}</span>
+                        <div class="state-bar">
+                            <div class="state-progress" data-width="{{ estado.count }}">
+                            </div>
+                        </div>
+                        <span class="state-count">{{ estado.count }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="chart-card">
+            <h5 class="card-title">
+                <i class="fas fa-info-circle"></i> Información Rápida
+            </h5>
+            <ul class="info-list">
+                <li><strong>Total de Buses:</strong> {{ total_buses }}</li>
+                <li><strong>Total de Rutas:</strong> {{ total_rutas }}</li>
+                <li><strong>Conductores Activos:</strong> {{ total_conductores }}</li>
+                <li><strong>Viajes Programados Hoy:</strong> {{ viajes_hoy }}</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="quick-actions">
+            <h5 class="mb-3">
+                <i class="fas fa-lightning-bolt"></i> Acciones Rápidas
+            </h5>
+            <div class="action-buttons">
+                <a href="{% url 'buses:bus_list' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-bus"></i> Ver Buses
+                </a>
+                <a href="{% url 'buses:viaje_list' %}" class="btn btn-info btn-lg">
+                    <i class="fas fa-ticket-alt"></i> Ver Viajes
+                </a>
+                <a href="{% url 'buses:conductor_list' %}" class="btn btn-success btn-lg">
+                    <i class="fas fa-user-tie"></i> Ver Conductores
+                </a>
+                <a href="{% url 'buses:ruta_list' %}" class="btn btn-warning btn-lg">
+                    <i class="fas fa-map"></i> Ver Rutas
+                </a>
+                <a href="/admin/" class="btn btn-secondary btn-lg" target="_blank">
+                    <i class="fas fa-cog"></i> Panel de Administración
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

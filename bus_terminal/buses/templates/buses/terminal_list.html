@@ -1,0 +1,55 @@
+{% extends 'buses/base.html' %}
+
+{% block title %}Terminales - Terminal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="page-title">
+            <i class="fas fa-building"></i> Terminales
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    {% for terminal in terminales %}
+    <div class="col-md-4 mb-4">
+        <div class="terminal-card">
+            <div class="terminal-header">
+                <h5>{{ terminal.nombre }}</h5>
+                {% if terminal.activo %}
+                    <span class="badge bg-success">Activa</span>
+                {% else %}
+                    <span class="badge bg-danger">Inactiva</span>
+                {% endif %}
+            </div>
+            
+            <div class="terminal-body">
+                <dl class="terminal-info">
+                    <dt><i class="fas fa-map-marker-alt"></i> Ciudad:</dt>
+                    <dd>{{ terminal.ciudad }}</dd>
+                    
+                    <dt><i class="fas fa-location-dot"></i> Dirección:</dt>
+                    <dd>{{ terminal.direccion }}</dd>
+                    
+                    <dt><i class="fas fa-phone"></i> Teléfono:</dt>
+                    <dd>{{ terminal.telefono }}</dd>
+                    
+                    <dt><i class="fas fa-envelope"></i> Email:</dt>
+                    <dd>{{ terminal.email }}</dd>
+                    
+                    <dt><i class="fas fa-user-group"></i> Capacidad:</dt>
+                    <dd>{{ terminal.capacidad }} personas</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <i class="fas fa-inbox"></i> No hay terminales registradas
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

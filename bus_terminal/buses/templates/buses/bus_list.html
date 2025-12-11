@@ -1,0 +1,129 @@
+{% extends 'buses/base.html' %}
+
+{% block title %}Buses - Terminal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="page-title">
+            <i class="fas fa-bus"></i> Buses
+        </h1>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="search" class="form-control" placeholder="Buscar por placa, marca o modelo..." 
+                   value="{{ search_query }}">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Buscar
+            </button>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <form method="get" class="d-flex gap-2">
+            <select name="estado" class="form-select" onchange="this.form.submit()">
+                <option value="">Todos los estados</option>
+                {% for value, label in estado_choices %}
+                    <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<!-- Buses Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="table-card">
+            <table class="table table-hover">
+                <thead class="table-header">
+                    <tr>
+                        <th>Placa</th>
+                        <th>Tipo</th>
+                        <th>Marca / Modelo</th>
+                        <th>Capacidad</th>
+                        <th>Estado</th>
+                        <th>Conductor</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bus in buses %}
+                    <tr>
+                        <td>
+                            <strong>{{ bus.placa }}</strong>
+                        </td>
+                        <td>{{ bus.get_tipo_display }}</td>
+                        <td>{{ bus.marca }} {{ bus.modelo }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ bus.capacidad_pasajeros }} asientos</span>
+                        </td>
+                        <td>
+                            {% if bus.estado == 'disponible' %}
+                                <span class="badge bg-success">{{ bus.get_estado_display }}</span>
+                            {% elif bus.estado == 'mantenimiento' %}
+                                <span class="badge bg-warning">{{ bus.get_estado_display }}</span>
+                            {% elif bus.estado == 'ocupado' %}
+                                <span class="badge bg-info">{{ bus.get_estado_display }}</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ bus.get_estado_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if bus.conductor_asignado %}
+                                {{ bus.conductor_asignado.nombre_completo }}
+                            {% else %}
+                                <span class="text-muted">Sin asignar</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'buses:bus_detail' bus.pk %}" class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="fas fa-inbox"></i> No hay buses registrados
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">Primera</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

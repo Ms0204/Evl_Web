@@ -1,0 +1,107 @@
+{% extends 'buses/base.html' %}
+
+{% block title %}Conductores - Terminal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="page-title">
+            <i class="fas fa-user-tie"></i> Conductores
+        </h1>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="search" class="form-control" placeholder="Buscar por nombre o cédula..." 
+                   value="{{ request.GET.search }}">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Buscar
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    {% for conductor in conductores %}
+    <div class="col-md-4 mb-4">
+        <div class="conductor-card">
+            <div class="conductor-header">
+                <div class="conductor-avatar">
+                    {% if conductor.foto %}
+                        <img src="{{ conductor.foto.url }}" alt="{{ conductor.nombre_completo }}">
+                    {% else %}
+                        <i class="fas fa-user-circle"></i>
+                    {% endif %}
+                </div>
+                <div class="conductor-status">
+                    {% if conductor.estado == 'activo' %}
+                        <span class="badge bg-success">{{ conductor.get_estado_display }}</span>
+                    {% else %}
+                        <span class="badge bg-danger">{{ conductor.get_estado_display }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="conductor-body">
+                <h5>{{ conductor.nombre_completo }}</h5>
+                <dl class="conductor-info">
+                    <dt>Cédula:</dt>
+                    <dd>{{ conductor.numero_cedula }}</dd>
+                    
+                    <dt>Licencia:</dt>
+                    <dd>{{ conductor.numero_licencia }}</dd>
+                    
+                    <dt>Vencimiento:</dt>
+                    <dd>{{ conductor.fecha_vencimiento_licencia }}</dd>
+                    
+                    <dt>Teléfono:</dt>
+                    <dd>{{ conductor.telefono }}</dd>
+                    
+                    <dt>Email:</dt>
+                    <dd>{{ conductor.email }}</dd>
+                    
+                    <dt>Ingreso:</dt>
+                    <dd>{{ conductor.fecha_ingreso }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <i class="fas fa-inbox"></i> No hay conductores registrados
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">Primera</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+            </li>
+        {% endif %}
+
+        <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        </li>
+
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
